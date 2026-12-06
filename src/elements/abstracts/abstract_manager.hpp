@@ -63,7 +63,8 @@ namespace gui::element::manager {
 
         void letElementsHandleEvents(AbstractElement *element);
 
-        void render(bool clear = true);
+        // returns true if something was rendered
+        bool render(bool clear = true);
 
         Status status() { return _currentStatus; }
         bool needUpdate() { return !elementsToUpdate.empty(); }

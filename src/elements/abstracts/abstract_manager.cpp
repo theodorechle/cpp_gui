@@ -75,7 +75,7 @@ namespace gui::element::manager {
         }
     }
 
-    void AbstractManager::render(bool clear) {
+    bool AbstractManager::render(bool clear) {
         if (_currentStatus == Status::NOT_STARTED) { // move elsewhere to not run the condition on every call
             if (_styleManager && elementsTree) {
                 _styleManager->rootElement(elementsTree);
@@ -91,7 +91,9 @@ namespace gui::element::manager {
         if (needUpdate()) {
             update(elementsToUpdate.readAndClear());
             renderElements(clear);
-        };
+            return true;
+        }
+        return false;
     }
 
 } // namespace gui::element::manager

@@ -62,11 +62,6 @@
 
 BUG: text like "p" renders partially on the border of the element, instead of being completely inside the element
 
-
-> [!WARNING]
-> Seems like the gui is using a full cpp core, even when doing nothing (maybe sdl loops too much?)
-
-
 # Rendering
 - [x] don't recompute layout by default, reuse the elementsToUpdate set (lock it while rendering, or do a copy, or simply pass it as parameter)
 - [x] don't re-render all textures (but must re-draw all the parents)
