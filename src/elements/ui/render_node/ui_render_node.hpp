@@ -38,6 +38,8 @@ namespace gui::element::ui::render {
         // the UiElement corresponding to this node. Used for computing layouts.
         gui::element::UiElement *_baseElement;
 
+        bool _dirty = false;
+
     public:
         gui::element::UiElement *baseElement();
 
@@ -45,8 +47,8 @@ namespace gui::element::ui::render {
         ~UiRenderNode();
 
         void computeSelfAndChildrenLayout();
-        void computeRelativeLayout(Size *size = nullptr);
-        void computeFinalLayout(SDL_Rect *clipRect = nullptr, bool forceSize = false);
+        void computeRelativeLayout(const Size *size = nullptr);
+        void computeFinalLayout(const SDL_Rect *clipRect = nullptr, bool forceSize = false);
         const SDL_Rect *elementRect() const;
         const SDL_Rect *elementClippedRect() const;
 
@@ -58,6 +60,8 @@ namespace gui::element::ui::render {
         void createTexture();
         void renderElement(UiRenderData *data);
         void renderOnParentSurface() const;
+
+        // returns true if the element was found and rendered (or not dirty)
         bool renderChildElement(const UiElement *element, UiRenderData *data);
 
         /*
@@ -67,9 +71,9 @@ namespace gui::element::ui::render {
 
         const UiElementData *childData(const UiElement *childElement) const;
 
-        bool isSelfOrParentOf(const UiRenderNode *node) const;
-
         std::string debugValue() const override;
+
+        void setDirty();
     };
 } // namespace gui::element::ui::render
 

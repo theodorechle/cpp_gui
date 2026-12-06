@@ -114,7 +114,7 @@ namespace gui::elementStyle {
 
     size_t ElementStyle::nbRules() const { return _rules->size(); }
 
-    std::string ElementStyle::debugValue() {
+    std::string ElementStyle::debugValue() const {
         std::stringstream stringStream;
         bool first = true;
         for (style::SelectorData selector : _selectors) {

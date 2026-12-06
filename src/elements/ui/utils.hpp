@@ -15,6 +15,10 @@ namespace gui::element::ui {
     enum GuiLogCategory { GUI_RENDERING = SDL_LOG_CATEGORY_CUSTOM };
 
     struct Size {
+        Size(int width, int height) : width{width}, height{height} {}
+        Size(const SDL_Rect &rect) : width{rect.w}, height{rect.h} {}
+        Size(const SDL_Rect *rect) : width{rect->w}, height{rect->h} {}
+        bool operator==(const Size &size);
         int width;
         int height;
     };

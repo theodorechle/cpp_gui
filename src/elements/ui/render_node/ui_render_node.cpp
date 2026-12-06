@@ -11,6 +11,7 @@ namespace gui::element::ui::render {
 
     UiRenderNode::~UiRenderNode() { SDL_DestroyTexture(nodeTexture); }
 
+    // TODO: Do a documentation where these steps are explained in detail
     void UiRenderNode::computeSelfAndChildrenLayout() {
         if (_baseElement == nullptr) return;
         std::list<std::tuple<int, int>> childrenSizes = {};
@@ -25,7 +26,7 @@ namespace gui::element::ui::render {
         _baseElement->computeTotalLayout(&(defaultSizeWithChildren.width), &(defaultSizeWithChildren.height));
     }
 
-    void UiRenderNode::computeRelativeLayout(Size *size) {
+    void UiRenderNode::computeRelativeLayout(const Size *size) {
         if (_baseElement == nullptr) return;
         if (size) _baseElement->setSize(*size);
         else _baseElement->setSize(defaultSizeWithChildren);
@@ -39,6 +40,7 @@ namespace gui::element::ui::render {
             nodeChild = nodeChild->next();
         }
 
+        // FIXME: these are the same lines
         if (size) {
             _baseElement->computeSelfAndChildrenLayout(&(relativeSize.width), &(relativeSize.height), childrenSizes);
         }
@@ -55,7 +57,7 @@ namespace gui::element::ui::render {
     const Pos *UiRenderNode::startCoords() const { return &usedLayout.startCoords; }
 
     // restrain element size to a given rect (like window size)
-    void UiRenderNode::computeFinalLayout(SDL_Rect *clipRect, bool forceSize) {
+    void UiRenderNode::computeFinalLayout(const SDL_Rect *clipRect, bool forceSize) {
         usedLayout.elementRect.w = relativeSize.width;
         usedLayout.elementRect.h = relativeSize.height;
 
@@ -131,7 +133,7 @@ namespace gui::element::ui::render {
 
     void UiRenderNode::renderElement(UiRenderData *data) {
         if (nodeTexture == nullptr) {
-            SDL_LogError(GUI_RENDERING, "UiRenderNode::renderOnParentSurface: texture is null, maybe node is 0-sized");
+            SDL_LogError(GUI_RENDERING, "UiRenderNode::renderOnParentSurface: texture is null, maybe node's rect is 0-sized");
             return;
         }
         usedLayout.startCoords = Pos{data->elementRect.x, data->elementRect.y};
@@ -153,6 +155,7 @@ namespace gui::element::ui::render {
 
         SDL_SetRenderTarget(renderer, parentTexture);
         renderOnParentSurface();
+        _dirty = false;
     }
 
     void UiRenderNode::renderOnParentSurface() const {
@@ -200,7 +203,11 @@ namespace gui::element::ui::render {
         UiRenderNode *node = child();
         while (node != nullptr) {
             if (node->_baseElement == element) {
-                node->renderElement(data);
+#ifdef DEBUG_DEBUG
+                if (!node->_dirty) std::cerr << element << " was not dirty\n";
+#endif
+                if (node->_dirty) node->renderElement(data);
+                return true;
             }
             node = node->next();
         }
@@ -231,21 +238,12 @@ namespace gui::element::ui::render {
         return nullptr;
     }
 
-    bool UiRenderNode::isSelfOrParentOf(const UiRenderNode *node) const {
-        while (node) {
-            if (node == this) return true;
-            node = node->parent();
-        }
-        return false;
-    }
-
     std::string UiRenderNode::debugValue() const {
         std::stringstream stringStream;
         stringStream
             << "("
             << this
             << ") "
-            << _baseElement->name()
             << "; coords: {x="
             << usedLayout.startCoords.x
             << ",y="
@@ -254,11 +252,11 @@ namespace gui::element::ui::render {
             << usedLayout.elementClippedRect.w
             << ",h="
             << usedLayout.elementClippedRect.h
-            << "}; style: {"
-            << _baseElement->style()->debugValue()
             << "}; element: "
-            << _baseElement->debugValue();
+            << _baseElement;
         return stringStream.str();
     }
+
+    void UiRenderNode::setDirty() { _dirty = true; }
 
 } // namespace gui::element::ui::render

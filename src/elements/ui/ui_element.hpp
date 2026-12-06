@@ -117,7 +117,8 @@ namespace gui::element {
         /**
          * Adds the borders, margins, paddings to the element layout (width and height).
          */
-        virtual void computeTotalLayout(int *width, int *height) const; // TODO: why the ui_element computes it? it should be the ui_render_node who adds margins, paddings and borders. no ?
+        virtual void computeTotalLayout(int *width, int *height)
+            const; // TODO: why the ui_element computes it? it should be the ui_render_node who adds margins, paddings and borders. no ?
 
         /**
          * selfWidth and selfHeight are the new sizes
@@ -130,7 +131,7 @@ namespace gui::element {
         virtual void renderSelfBeforeChildren() const;
         virtual void renderSelfAfterChildren() const;
         virtual void renderChildren(std::function<bool(const AbstractElement *, RenderData *)> renderChildCallback,
-                                  std::function<const ElementData *(const AbstractElement *)> childInfosCallback) const;
+                                    std::function<const ElementData *(const AbstractElement *)> childInfosCallback) const;
         virtual void renderBackground() const;
         virtual void renderBorders() const;
         virtual void renderVerticalScrollBar(int totalHeight, ui::Size clippedSize, int offset) const;
@@ -143,7 +144,7 @@ namespace gui::element {
         void renderSelfBeforeChildrenWrapper() const override;
         void renderSelfAfterChildrenWrapper() const override;
         void renderChildrenWrapper(std::function<bool(const AbstractElement *, RenderData *)> renderChildCallback,
-                                 std::function<const ElementData *(const AbstractElement *)> childInfosCallback) const override;
+                                   std::function<const ElementData *(const AbstractElement *)> childInfosCallback) const override;
         bool renderSingleChildWrapper(std::function<bool(const AbstractElement *, RenderData *)> renderChildCallback,
                                       std::function<const ElementData *(const AbstractElement *)> childInfosCallback, const UiElement *child,
                                       gui::element::ui::Pos pos) const;
@@ -163,6 +164,8 @@ namespace gui::element {
          */
         bool render(const ElementData *elementData, std::function<bool(const AbstractElement *, RenderData *)> renderChildCallback,
                     std::function<const ElementData *(const AbstractElement *)> childInfosCallback) const override;
+
+        std::string debugValue() const override;
     };
 } // namespace gui::element
 

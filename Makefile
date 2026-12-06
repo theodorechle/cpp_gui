@@ -15,7 +15,7 @@ COMMONS_LIB:=$(SHARED_LIBS_PATH)/libcppcommons.so
 TESTS_LIB:=$(SHARED_LIBS_PATH)/libcpptests.so
 
 # Subdirectories
-SUBDIRS=app_utils elements/abstracts elements/ui elements/ui/render_nodes converters element_style thread_safe
+SUBDIRS=app_utils elements/abstracts elements/ui elements/ui/render_node converters element_style thread_safe
 
 # Source files
 SRC_MAIN=$(SRC_DIR)/main.cpp
@@ -79,7 +79,7 @@ $(OBJ_TEST_DIR)/%.o: $(SRC_DIR)/%.cpp
 -include $(TEST_DEPS)
 
 $(STYLE_LIB).a:
-	$(MAKE) -C cpp_style lib DEBUG=$(DEBUG)
+	$(MAKE) -C cpp_style lib
 
 # Clean all generated files
 clean:

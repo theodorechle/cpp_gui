@@ -54,7 +54,7 @@ namespace gui::elementStyle {
 
         size_t nbRules() const;
 
-        std::string debugValue();
+        std::string debugValue() const;
     };
 } // namespace gui::elementStyle
 

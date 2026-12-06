@@ -523,4 +523,7 @@ namespace gui::element {
         std::string value = getEnumFromRule("overflow-x", {"hidden", "scroll", "auto"}, "auto");
         if (value == "scroll" || (value == "auto" && totalWidth > clippedSize.width)) renderHorizontalScrollBar(totalWidth, clippedSize, offset);
     }
+
+    std::string UiElement::debugValue() const { return AbstractElement::debugValue() + "; style: {" + _style.debugValue() + "};"; }
+
 } // namespace gui::element

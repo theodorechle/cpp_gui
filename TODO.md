@@ -1,4 +1,4 @@
-- add tab control (next, previous) + allow specifying an order => next and previous are done
+- add option to specify tab focus order
 - handlers (both in element and in manager):
   - add handler for when given key is pressed => replace tab current check with that
   - add handler for when given keys are pressed => useful for shift+tab for example
@@ -60,4 +60,15 @@
     // and then return the result
     ```
 
-With rvalues, I guess I could allow creating elements simply without giving user access to the element (since a rvalue means (to verify) it has been created in place, in the function call.
+BUG: text like "p" renders partially on the border of the element, instead of being completely inside the element
+
+
+> [!WARNING]
+> Seems like the gui is using a full cpp core, even when doing nothing (maybe sdl loops too much?)
+
+
+# Rendering
+- [x] don't recompute layout by default, reuse the elementsToUpdate set (lock it while rendering, or do a copy, or simply pass it as parameter)
+- [x] don't re-render all textures (but must re-draw all the parents)
+- [x] /!\ renderChildElement should not be called (or directly return the value) for childs which haven't changed
+=> less computations

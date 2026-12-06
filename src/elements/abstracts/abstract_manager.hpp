@@ -30,13 +30,11 @@ namespace gui::element::manager {
 
         void status(Status s) { _currentStatus = s; }
 
-        /**
-         * If passed nullptr, clear needed update (no update required)
-         */
         void needUpdate(AbstractElement *element);
 
-        virtual void updateModifiedElements() = 0;
-        virtual void update();
+        void needUpdateRecursive(AbstractElement *element);
+
+        virtual void update(std::set<AbstractElement *> *currentElementsToUpdate);
 
         /**
          * set the modifier's state (enabled, disabled) on leafElement and all its parents

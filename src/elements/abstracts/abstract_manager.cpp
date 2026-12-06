@@ -4,16 +4,26 @@
 namespace gui::element::manager {
     void AbstractManager::addChildToRootElement(AbstractElement *childElement) { elementsTree->addChild(childElement); }
 
-    void AbstractManager::needUpdate(AbstractElement *element) { elementsToUpdate.insert(element); }
+    void AbstractManager::needUpdate(AbstractElement *element) {
+        if (element == nullptr) return;
+        elementsToUpdate.insert(element);
+    }
 
-    void AbstractManager::update() { updateModifiedElements(); }
+    void AbstractManager::needUpdateRecursive(AbstractElement *element) {
+        if (element == nullptr) return;
+        elementsToUpdate.insert(element);
+        needUpdateRecursive(element->next());
+        needUpdateRecursive(element->child());
+    }
+
+    void AbstractManager::update(std::set<AbstractElement *> *currentElementsToUpdate) {}
 
     void AbstractManager::setElementsModifierState(const std::string &modifier, AbstractElement *leafElement, bool enabled,
                                                    const event::Event *event) {
         AbstractElement *element = leafElement;
         while (element != nullptr) {
             element->setModifierState(modifier, enabled);
-            element->updateStyle();
+            element->updateStyle(); // TODO: set a dirty bit, so the style will be updated only once the rendering has started
             sendEventToElement(event, element);
             element = element->parent();
         }
@@ -34,12 +44,9 @@ namespace gui::element::manager {
     void AbstractManager::setSubRootElement(AbstractElement *element) {
         if (elementsTree == nullptr) {
             createRootElement();
-            needUpdate(elementsTree);
-        }
-        else {
-            needUpdate(element);
         }
         addChildToRootElement(element);
+        needUpdateRecursive(element);
     }
 
     void AbstractManager::elementEvent(event::ElementEvent event, AbstractElement *caller) {
@@ -82,7 +89,7 @@ namespace gui::element::manager {
         letElementsHandleEvents(elementsTree);
 
         if (needUpdate()) {
-            update();
+            update(elementsToUpdate.readAndClear());
             renderElements(clear);
         };
     }

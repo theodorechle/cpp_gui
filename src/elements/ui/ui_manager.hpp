@@ -2,7 +2,7 @@
 #define UIMANAGER_HPP
 
 #include "../abstracts/abstract_manager.hpp"
-#include "render_nodes/ui_render_node.hpp"
+#include "render_node/ui_render_node.hpp"
 #include "ui_element.hpp"
 #include "utils.hpp"
 #include <SDL3/SDL_events.h>
@@ -34,19 +34,18 @@ namespace gui::element {
 
             void createRootElement() override;
 
-            void updateModifiedElements() override;
-            void initElementsBeforeLayoutComputing(ui::render::UiRenderNode *rootRenderNode);
-            void restoreAfterLayoutComputing(ui::render::UiRenderNode *rootRenderNode);
-            void prepareRenderNodes(UiElement *rootElement, ui::render::UiRenderNode *rootRenderNode);
-            void computeNodesAndChildrenLayout(ui::render::UiRenderNode *node);
-            void computeNodesRelativeLayout(ui::render::UiRenderNode *node, ui::Size *size = nullptr);
-            void computeNodesFinalLayout(ui::render::UiRenderNode *node, SDL_Rect *rootClipRect = nullptr);
-            void computeElementsLayout();
-            void createNodesTextures(ui::render::UiRenderNode *node);
-            void createRenderedTexture();
+            std::list<ui::render::UiRenderNode *> *updateModifiedElements(std::set<AbstractElement *> *currentElementsToUpdate);
+            void prepareRenderNodes(UiElement *rootElement, ui::render::UiRenderNode *rootRenderNode,
+                                    std::list<ui::render::UiRenderNode *> *nodesToRender);
+            void computeNodesRelativeLayout(ui::render::UiRenderNode *node, const ui::Size *size = nullptr);
+            void computeNodesFinalLayout(ui::render::UiRenderNode *node, const SDL_Rect *rootClipRect = nullptr);
+            void computeElementLayout(ui::render::UiRenderNode *nodeToRender, ui::render::UiRenderNode *firstCommonAncestor);
+            void createRenderedTexture(std::list<ui::render::UiRenderNode *> *nodesToRender, ui::render::UiRenderNode *firstCommonAncestor);
+
+            ui::render::UiRenderNode *findCommonAncestor(std::list<ui::render::UiRenderNode *> *nodes);
 
             void renderElements(bool clear = true) const override;
-            void update() override;
+            void update(std::set<AbstractElement *> *currentElementsToUpdate) override;
 
             void windowFocusGained();
             void windowFocusLost();
@@ -59,13 +58,13 @@ namespace gui::element {
             void updateRenderingData();
 
             // childElement must be a UiElement
-            void addChildToRootElement(gui::element::AbstractElement *childElement) override;
+            void addChildToRootElement(AbstractElement *childElement) override;
 
             /**
              * Returns the renderNode who corresponds to the given element.
              * If none found, returns nullptr;
              */
-            ui::render::UiRenderNode *renderNodeOf(const AbstractElement *element);
+            ui::render::UiRenderNode *renderNodeOf(AbstractElement *element);
 
             /**
              * parentNode is the parent of the deleted nodes
